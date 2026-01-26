@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSI STUDIO | MASTER SPEC</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --bg-deep: #02050a;
+            --bg-gradient: linear-gradient(180deg, #02050a 0%, #050a1a 100%);
+            --accent-blue: #0ea5e9;
+            --accent-cyan: #22d3ee;
+            --surface: #0b1020;
+            --surface-alt: #0c1225;
+            --text-pure: #FFFFFF;
+            --text-muted: #64748b;
+            --ease-rsi: cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        /* 0. GLOBAL DESIGN SYSTEM */
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: crosshair; }
+        
+        body {
+            background: var(--bg-deep);
+            color: var(--text-pure);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3 { font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; }
+        .meta-text { font-weight: 200; letter-spacing: 0.1em; color: var(--text-muted); }
+
+        /* 1. CINEMATIC LOADER */
+        #loader {
+            position: fixed; inset: 0; z-index: 9999;
+            background: #000; display: flex; align-items: center; justify-content: center;
+        }
+        #loader-canvas { position: absolute; inset: 0; }
+        .loader-logo {
+            font-size: 3vw; font-weight: 900; letter-spacing: 0.8em;
+            z-index: 10; opacity: 0; transform: scale(1.1);
+        }
+
+        /* 2. HERO SECTION */
+        .hero {
+            height: 100vh; width: 100%; display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+            background: radial-gradient(circle at center, #0c1225 0%, #02050a 100%);
+        }
+        .hero-stars { position: absolute; inset: 0; pointer-events: none; }
+        .hero-content { text-align: center; z-index: 5; }
+        .hero-title { font-size: 8vw; margin-bottom: 2rem; }
+        .hero-btns { display: flex; gap: 2rem; justify-content: center; }
+
+        .btn-rsi {
+            padding: 1.2rem 3rem; border: 1px solid rgba(34, 211, 238, 0.3);
+            background: transparent; color: white; text-decoration: none;
+            font-size: 0.9rem; font-weight: 400; letter-spacing: 0.1em;
+            transition: all 0.6s var(--ease-rsi); position: relative;
+            overflow: hidden;
+        }
+        .btn-rsi:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: inset 0 0 20px rgba(34, 211, 238, 0.2), 0 0 40px rgba(34, 211, 238, 0.1);
+        }
+
+        /* 3. SERVICES PIPELINE */
+        .services { padding: 10vh 5%; position: relative; background: var(--bg-deep); }
+        .pipeline-container { max-width: 1200px; margin: 0 auto; position: relative; }
+        .pipeline-svg {
+            position: absolute; left: 50%; top: 0; width: 2px; height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--accent-blue), transparent);
+            transform: translateX(-50%); opacity: 0.3;
+        }
+        .node {
+            display: flex; align-items: center; margin: 8rem 0; width: 100%;
+            position: relative; z-index: 2;
+        }
+        .node:nth-child(even) { flex-direction: row-reverse; }
+        .node-box {
+            width: 45%; padding: 3rem; background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.05); transition: 0.6s var(--ease-rsi);
+        }
+        .node-box:hover { border-color: var(--accent-cyan); box-shadow: 0 0 50px rgba(34, 211, 238, 0.1); }
+        .node-pulse {
+            width: 12px; height: 12px; background: var(--accent-cyan); border-radius: 50%;
+            position: absolute; left: 50%; transform: translateX(-50%);
+            box-shadow: 0 0 20px var(--accent-cyan);
+        }
+
+        /* 5. INDUSTRY SUCCESS - PANEL STACKING */
+        .success-stack { height: 400vh; position: relative; }
+        .stack-trigger { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+        .panel {
+            position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr;
+            align-items: center; padding: 0 10%; background: var(--bg-deep);
+            transform: translateY(100%);
+        }
+        .panel.active { transform: translateY(0); }
+        .panel-img { height: 60vh; background: var(--surface-alt); border-radius: 4px; overflow: hidden; }
+        .panel-img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.2); }
+
+        /* 10. PRICING */
+        .pricing-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+            background: rgba(255,255,255,0.05); max-width: 1400px; margin: 0 auto;
+        }
+        .price-card {
+            padding: 5rem 3rem; background: var(--bg-deep); display: flex;
+            flex-direction: column; transition: 0.8s var(--ease-rsi);
+        }
+        .price-card.featured { background: var(--surface); }
+        .price-card:hover { background: var(--surface-alt); }
+        .price-tag { font-size: 4rem; font-weight: 900; margin: 2rem 0; color: var(--accent-cyan); }
+        .price-list { list-style: none; margin-bottom: 3rem; }
+        .price-list li { padding: 0.8rem 0; color: var(--text-muted); border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        /* 13. EARTH */
+        #earth-section { height: 100vh; background: #000; position: relative; }
+        #earth-canvas { position: absolute; inset: 0; }
+
+        /* REEL */
+        .reel { overflow: hidden; padding: 4rem 0; background: #050a15; border-top: 1px solid rgba(255,255,255,0.05); }
+        .reel-wrap { display: flex; gap: 5rem; animation: reel 30s linear infinite; white-space: nowrap; }
+        @keyframes reel { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        .rating-grid { display: flex; gap: 2rem; overflow: hidden; padding: 5rem 2rem; }
+        .review { min-width: 400px; padding: 2rem; background: var(--surface); border-left: 2px solid var(--accent-blue); }
+
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <canvas id="loader-canvas"></canvas>
+        <div class="loader-logo">RSI STUDIO</div>
+    </div>
+
+    <section class="hero">
+        <div class="hero-stars" id="hero-stars"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">RSI STUDIO</h1>
+            <div class="hero-btns">
+                <a href="#pricing" class="btn-rsi">INITIATE PROJECT</a>
+                <a href="#work" class="btn-rsi">VIEW WORK</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="services">
+        <div class="pipeline-container">
+            <div class="pipeline-svg"></div>
+            <div class="node">
+                <div class="node-pulse"></div>
+                <div class="node-box">
+                    <p class="meta-text">01. SYSTEM</p>
+                    <h3>Custom Brand Websites</h3>
+                </div>
+            </div>
+            <div class="node">
+                <div class="node-pulse"></div>
+                <div class="node-box">
+                    <p class="meta-text">02. INTERFACE</p>
+                    <h3>Exclusive UI Systems</h3>
+                </div>
+            </div>
+            <div class="node">
+                <div class="node-pulse"></div>
+                <div class="node-box">
+                    <p class="meta-text">03. AUTOMATION</p>
+                    <h3>Web & AI Automations</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section style="padding: 15vh 5%; text-align: center;">
+        <h2 style="font-size: 10vw; line-height: 0.9;">ONLY 5 CLIENTS<br><span style="color: var(--accent-cyan);">PER MONTH</span></h2>
+    </section>
+
+    <section class="success-stack">
+        <div class="stack-trigger">
+            <div class="panel" style="z-index: 10;">
+                <div class="panel-img"></div>
+                <div class="panel-text">
+                    <p class="meta-text">YACHT</p>
+                    <h2 style="font-size: 4vw;">Digital systems built for discretion, speed, and luxury operations.</h2>
+                </div>
+            </div>
+            <div class="panel" style="z-index: 11;">
+                <div class="panel-img"></div>
+                <div class="panel-text">
+                    <p class="meta-text">AVIATION</p>
+                    <h2 style="font-size: 4vw;">Interfaces designed for precision environments where errors cost more.</h2>
+                </div>
+            </div>
+            <div class="panel" style="z-index: 12;">
+                <div class="panel-img"></div>
+                <div class="panel-text">
+                    <p class="meta-text">MANUFACTURING</p>
+                    <h2 style="font-size: 4vw;">Structured platforms for scale, process clarity, and operational control.</h2>
+                </div>
+            </div>
+            <div class="panel" style="z-index: 13;">
+                <div class="panel-img"></div>
+                <div class="panel-text">
+                    <p class="meta-text">TECH / SAAS</p>
+                    <h2 style="font-size: 4vw;">Systems that convert complexity into clean user experiences.</h2>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="reel">
+        <div class="reel-wrap">
+            <h2>+40 Websites Delivered • +17 Custom UI Builds • +3 App Platforms • +6 AI Automation Retainers • </h2>
+            <h2>+40 Websites Delivered • +17 Custom UI Builds • +3 App Platforms • +6 AI Automation Retainers • </h2>
+        </div>
+    </div>
+
+    <section id="pricing" style="padding: 10vh 5%;">
+        <div class="pricing-grid">
+            <div class="price-card">
+                <p class="meta-text">ESSENTIAL PACK</p>
+                <div class="price-tag">$2,000</div>
+                <ul class="price-list">
+                    <li>Up to 12-page website</li>
+                    <li>Custom-built theme</li>
+                    <li>Brand philosophy alignment</li>
+                    <li>Minimal backend setup</li>
+                    <li>6 months update support</li>
+                </ul>
+                <a href="#" class="btn-rsi" style="text-align: center;">INITIATE PROJECT</a>
+            </div>
+            <div class="price-card featured">
+                <p class="meta-text">SCALE UP</p>
+                <div class="price-tag">$5,000</div>
+                <ul class="price-list">
+                    <li>Everything in Essential</li>
+                    <li>Up to 18-page website</li>
+                    <li>24/7 priority support</li>
+                    <li>45 days free lead capture</li>
+                    <li>Chatbot system integration</li>
+                </ul>
+                <a href="#" class="btn-rsi" style="text-align: center; background: var(--accent-blue);">INITIATE PROJECT</a>
+            </div>
+            <div class="price-card">
+                <p class="meta-text">PRO BUSINESS SUITE</p>
+                <div class="price-tag">$10,000</div>
+                <ul class="price-list">
+                    <li>Everything in Scale Up</li>
+                    <li>Up to 35-page website</li>
+                    <li>Complex animated backgrounds</li>
+                    <li>Advanced interaction systems</li>
+                    <li>Custom AI automation add-on</li>
+                </ul>
+                <a href="#" class="btn-rsi" style="text-align: center;">INITIATE PROJECT</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="earth-section">
+        <div id="earth-canvas"></div>
+        <div style="position: absolute; bottom: 10%; width: 100%; text-align: center;">
+            <p class="meta-text">OPERATING GLOBALLY: USA • PAKISTAN</p>
+        </div>
+    </section>
+
+    <footer style="padding: 5rem; text-align: center; border-top: 1px solid rgba(255,255,255,0.05);">
+        <p class="meta-text">RSI STUDIO — NO IMPOVISATION. NO CHAOS.</p>
+    </footer>
+
+    <script>
+        // INIT SMOOTH SCROLL (LENIS)
+        const lenis = new Lenis();
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 1. LOADER LOGIC
+        const lCanvas = document.getElementById('loader-canvas');
+        const lCtx = lCanvas.getContext('2d');
+        let lW, lH, warp = 0.1;
+        
+        function resizeLoader() { lW = lCanvas.width = window.innerWidth; lH = lCanvas.height = window.innerHeight; }
+        resizeLoader();
+
+        const lStars = Array.from({length: 800}, () => ({
+            x: Math.random() * lW - lW/2, y: Math.random() * lH - lH/2, z: Math.random() * lW
+        }));
+
+        function drawLoader() {
+            lCtx.fillStyle = 'black'; lCtx.fillRect(0,0,lW,lH);
+            lStars.forEach(s => {
+                s.z -= warp; if(s.z < 1) s.z = lW;
+                const sx = (s.x / s.z) * lW + lW/2;
+                const sy = (s.y / s.z) * lH + lH/2;
+                const r = Math.max(0, 1.5 - s.z/400);
+                lCtx.fillStyle = 'white'; lCtx.beginPath(); lCtx.arc(sx, sy, r, 0, Math.PI*2); lCtx.fill();
+            });
+            requestAnimationFrame(drawLoader);
+        }
+        drawLoader();
+
+        const tl = gsap.timeline();
+        tl.to({v:0.1}, {v:30, duration: 6, ease: "power2.in", onUpdate: function() { warp = this.targets()[0].v; }})
+          .to('.loader-logo', {opacity: 1, scale: 1, duration: 2, ease: "power4.out"}, "-=2")
+          .to('#loader', {opacity: 0, duration: 1.5, onComplete: () => {
+              document.getElementById('loader').style.display = 'none';
+          }});
+
+        // 5. DESIGNMONK PANEL STACKING
+        const panels = gsap.utils.toArray('.panel');
+        panels.forEach((panel, i) => {
+            if(i === 0) {
+                gsap.set(panel, {translateY: 0});
+            } else {
+                gsap.to(panel, {
+                    translateY: 0,
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: ".success-stack",
+                        start: () => `top+=${i * window.innerHeight} top`,
+                        end: () => `top+=${(i + 1) * window.innerHeight} top`,
+                        scrub: true
+                    }
+                });
+            }
+        });
+
+        // 13. THREE.JS EARTH (Restrained/Elite)
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('earth-canvas').appendChild(renderer.domElement);
+
+        const geo = new THREE.SphereGeometry(2, 64, 64);
+        const mat = new THREE.MeshPhongMaterial({
+            color: 0x0ea5e9,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.1
+        });
+        const earth = new THREE.Mesh(geo, mat);
+        scene.add(earth);
+
+        const pointLight = new THREE.PointLight(0x22d3ee, 2);
+        pointLight.position.set(5, 5, 5);
+        scene.add(pointLight);
+        camera.position.z = 4;
+
+        function animateEarth() {
+            requestAnimationFrame(animateEarth);
+            earth.rotation.y += 0.001;
+            renderer.render(scene, camera);
+        }
+        animateEarth();
+
+        // 3D Card Hover Logic
+        document.querySelectorAll('.price-card, .node-box').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                gsap.to(card, { rotationY: x * 15, rotationX: -y * 15, duration: 0.5 });
+            });
+            card.addEventListener('mouseleave', () => {
+                gsap.to(card, { rotationY: 0, rotationX: 0, duration: 0.5 });
+            });
+        });
+    </script>
+</body>
+</html>
