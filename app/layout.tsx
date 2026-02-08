@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google"; // Fonts import
+import { Inter, Space_Grotesk } from "next/font/google"; 
 import "./globals.css";
-import Cursor from "./components/sections/Cursor"; // Cursor import
+import Cursor from "./components/sections/Cursor"; 
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-body" });
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-display" });
@@ -19,8 +19,6 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body className={`${inter.variable} ${spaceGrotesk.variable} bg-rsi-black text-white antialiased overflow-x-hidden`}>
-        
-        {/* Custom Cursor Added Here */}
         <Cursor />
         
         {children}
